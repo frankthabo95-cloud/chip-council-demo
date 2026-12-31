@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""End-to-end test: signup -> login -> design -> verdict -> history.
+Run: python3 test_app.py  (uses a temp data file, no network beyond localhost)"""
+import json
+import os
+import tempfile
+import threading
+import urllib.request
+import urllib.error
+
+os.environ["DATA_FILE"] = tempfile.mktemp(suffix=".json")
+import app  # noqa: E402
+from http.server import ThreadingHTTPServer  # noqa: E402
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+B = f"http://127.0.0.1:{port}"
+
+
+def call(path, body=None, cookie=None):
+    req = urllib.request.Request(
+        B + path,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"Content-Type": "application/json",
+                 **({"Cookie": cookie} if cookie else {})},
+        method="POST" if body is not None else "GET")
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read() or b"{}"), \
+                r.headers.get("Set-Cookie", "")
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b"{}"), ""
+
+
+# health + ledger + home
+s, d, _ = call("/health"); assert s == 200 and d["status"] == "ok", d
+s, d, _ = call("/ledger.json"); assert d["pending_rows"] == 4, d
+with urllib.request.urlopen(B + "/") as r:
+    html = r.read().decode()
+assert "Create a chip" in html and "Vanguard Intelligence" in html
+for bad in ("ChatGPT", "Grok", "Gemini", "Muse", "GPT"):
+    assert bad not in html, f"secrecy leak: {bad}"
+
+# design requires auth
+s, d, _ = call("/api/design", {"idea": "alu chip"})
+assert s == 401, (s, d)
+
+# signup, duplicate, wrong password, login
+s, me, cookie = call("/api/signup", {"email": "a@b.co",
+                                     "password": "password123",
+                                     "name": "Tester"})
+assert s == 200 and me["email"] == "a@b.co" and "cc_session=" in cookie, me
+cookie = cookie.split(";")[0]
+s, d, _ = call("/api/signup", {"email": "a@b.co", "password": "password123"})
+assert s == 400, d
+s, d, _ = call("/api/login", {"email": "a@b.co", "password": "wrongwrong"})
+assert s == 400, d
+s, me2, _ = call("/api/me", cookie=cookie)
+assert s == 200 and me2["name"] == "Tester", me2
+
+# complete spec -> ready for review, seal + RTL present
+s, run, _ = call("/api/design", {"idea":
+    "32-bit AI accelerator chip, 50 MHz, SPI interface, async reset, "
+    "under 100 mW, test: matrix multiply accuracy must pass"}, cookie)
+assert s == 200, run
+assert run["verdict"] == "READY FOR ENGINEER REVIEW", run["holes"]
+assert len(run["seal"]) == 64 and "module" in run["rtl_sketch"]
+assert run["spec"]["kind"] == "ai" and "owner" not in run
+
+# vague fast spec -> holes named, NOT YET JUDGED, timing flagged
+s, run2, _ = call("/api/design", {"idea": "fast cpu chip 2 GHz"}, cookie)
+assert run2["verdict"] == "NOT YET JUDGED" and len(run2["holes"]) >= 3, run2
+assert any("Clock" in h for h in run2["holes"])
+
+# history + download + logout
+s, d, _ = call("/api/runs", cookie=cookie)
+assert len(d["runs"]) == 2, d
+s, d, _ = call(f"/api/runs/{run['id']}/download", cookie=cookie)
+assert s == 200 and d["id"] == run["id"]
+s, d, _ = call("/api/logout", {}, cookie)
+s, d, _ = call("/api/me", cookie=cookie)
+assert s == 401, d
+
+srv.shutdown()
+print("ALL TESTS PASS (health, ledger, secrecy, auth, design, verdict, history)")
