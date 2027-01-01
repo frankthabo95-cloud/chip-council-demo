@@ -32,6 +32,7 @@ from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = json.load(open(os.path.join(HERE, "ledger.json"), encoding="utf-8"))
+import triage as triage_mod  # Layer 1 audit guard; core stays autonomous designer
 DATA_FILE = os.environ.get("DATA_FILE", os.path.join(HERE, "data.json"))
 SESSION_TTL = 7 * 24 * 3600
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -219,7 +220,8 @@ def design_run(email, idea, clock_mhz=None, bits=None):
     check("Clock target realistic for preview evidence",
           spec["clock_mhz"] <= 50,
           f"{spec['clock_mhz']:g} MHz target. Our measured Sky130 runs "
-          "missed slow-corner timing at 60/69/100 MHz (see ledger), "
+          "missed slow-corner timing at 69/100 MHz file-proven "
+          "(60 MHz reported, not file-proven; see ledger), "
           "so anything above 50 MHz needs a timing plan.")
     check("Reset behaviour specified", spec["has_reset"],
           "Mention reset behaviour, or the design assumes async active-low rst_n.")
@@ -293,7 +295,14 @@ a{color:#5ea8ff}.hidden{display:none}
 </style></head><body><div class="wrap">
 <h1>Chip Council</h1>
 <p class="sub">Vanguard Intelligence · Vanguard Coherent Systems<br>
+Chip Council core: autonomous chip designer run by a council.
 Type a chip idea. Watch it get sealed, designed, attacked, judged.</p>
+<div class="card"><b>Layer 1 — Paid wedge (added):</b>
+<span class="muted">spec-to-verification triage, mutation blind-spot
+discovery, ledger-backed verdicts, human sign-off.</span><br>
+<b>Layer 2 — Giant layer (experimental):</b>
+<span class="muted">autonomous physical infrastructure, council
+attack/repair loops, reproducible benchmarks. Not a sign-off claim.</span></div>
 
 <section id="auth" class="card hidden">
 <h2 id="authTitle">Create your account</h2>
@@ -348,30 +357,25 @@ when the server restarts — download your run brief to keep it.</p>
 <h2>My chips</h2><div id="runList" class="muted">No runs yet.</div></div></section>
 
 <section id="view-proof" class="hidden"><div class="card">
-<h2>Proof ledger</h2>
-<p class="muted">Internal verification suites (non-ratified). Holes named,
-not hidden. <a href="/ledger.json">Download JSON</a> ·
+<h2>Triage Console — Layer 1 audit</h2>
+<p class="muted">Ledger-driven, internal non-ratified. This audits the
+autonomous designer core; it does not replace it.
+<a href="/triage.json">Download triage JSON</a> ·
+<a href="/walkthrough.json">Download walkthrough JSON</a> ·
+<a href="/ledger.json">Ledger JSON</a> ·
 <a href="https://vanguardcoherent.netlify.app/results">Full results</a></p>
-<table><tr><th>Suite</th><th>Checks</th><th>Cases</th><th>Status</th></tr>
-<tr><td>Arch Directed</td><td>687/687</td><td>177</td><td class="pass">PASS (INTERNAL)</td></tr>
-<tr><td>Compliance2</td><td>975/975</td><td>282</td><td class="pass">PASS (INTERNAL)</td></tr>
-<tr><td>Official / Sign-off / Bake-off / rv32</td><td colspan="2">—</td><td>PENDING (4 rows)</td></tr></table>
-<h3>Physical runs (Sky130, slow corner)</h3>
-<table><tr><th>MHz</th><th>WNS</th><th>DRC M/K</th><th>Route iter0</th><th>LVS</th><th>GDS</th><th>Status</th></tr>
-<tr><td>100</td><td>-4.41ns</td><td>0/0</td><td>642</td><td>0</td><td>yes</td><td class="fail">TIMING_FAIL</td></tr>
-<tr><td>69</td><td>-1.37ns</td><td>0/0</td><td>553</td><td>0</td><td>yes</td><td class="fail">TIMING_FAIL</td></tr>
-<tr><td>60</td><td>-1.58ns</td><td>0/0</td><td>657</td><td>0</td><td>yes</td><td class="fail">TIMING_FAIL</td></tr></table>
-<p class="muted">Core area 16,407 µm² each run. Non-monotonic timing —
-no fmax claim until the worst path is inspected. rv32 pending.</p>
+<div id="triageBox" class="muted">Loading ledger…</div>
 <h3>Pricing</h3>
 <p>Builder $99/mo · Evaluation $500–$5K · Pilot $15,000 (credited to
 licence) · Team $999/mo after pilot proof. No checkout in this preview.</p>
+<p class="muted">Delaware C-Corp is a roadmap target only — no
+incorporation, title, customer, or logo claim.</p>
 </div></section>
 
 <nav id="tabs" class="hidden">
 <button data-view="create" class="on">Create</button>
 <button data-view="runs">My chips</button>
-<button data-view="proof">Proof</button>
+<button data-view="proof">Triage</button>
 <button id="logoutBtn">Log out</button>
 </nav>
 </div>
@@ -391,6 +395,7 @@ function show(view){
   document.querySelectorAll("#tabs [data-view]").forEach(b=>
     b.classList.toggle("on",b.dataset.view===view));
   if(view==="runs") loadRuns();
+  if(view==="proof") loadTriage();
 }
 document.querySelectorAll("#tabs [data-view]").forEach(b=>
   b.onclick=()=>show(b.dataset.view));
@@ -459,6 +464,56 @@ $("createBtn").onclick=async()=>{
   }catch(e){$("runErr").textContent=e.message;}
   $("createBtn").disabled=false;
 };
+async function loadTriage(){
+  try{
+    const d=await api("/api/triage");
+    const rows=d.rate_gate.map(r=>"<tr><td>"+r.mhz+"</td><td>"+r.wns_ns+
+      "ns</td><td>"+r.magic_drc+"/"+r.klayout_drc+"</td><td>"+
+      r.route_drc_iter0+"</td><td>"+(r.route_drc_final===null?
+      "UNVERIFIED":r.route_drc_final+" (iter"+r.route_drc_final_iteration+")")+
+      "</td><td>"+r.lvs+"</td><td>"+(r.gds?"yes":"no")+"</td><td class='fail'>"+
+      esc(r.status)+"</td><td>"+esc(r.evidence_status)+
+      "<br>file_proven: "+r.file_proven+"<br>source_sha: "+
+      (r.source_sha?esc(r.source_sha.slice(0,12))+"…":"null ("+
+      esc(r.source_sha_status)+")")+"<br>route_stage iter0="+
+      r.route_stage.iter0+" final="+(r.route_stage.final===null?
+      r.route_stage.final_status:r.route_stage.final+
+      " (iter"+r.route_stage.final_iteration+")")+"</td></tr>").join("");
+    const w=d.walkthrough;
+    $("triageBox").innerHTML=
+      "<p><b>"+esc(d.classification)+"</b><br>Arch Directed 687/687 · 177 cases · "+
+      "Compliance2 975/975 · 282 cases · Mutation "+esc(d.mutation.score)+
+      " · blind spots "+esc(d.mutation.blind_spots.join(", "))+
+      "<br>Pending rows: "+d.pending_rows+" · rv32: "+esc(d.rv32.status)+
+      "<br>Commits: app "+esc(d.metadata.app_commit)+" · README "+
+      esc(d.metadata.readme_commit)+" (source labels)</p>"+
+      "<h3>Physical runs (Sky130, SS corner, core 16,407 µm²)</h3>"+
+      "<table><tr><th>MHz</th><th>WNS</th><th>Magic/KLayout DRC</th>"+
+      "<th>Route iter0</th><th>Route final</th><th>LVS</th><th>GDS</th>"+
+      "<th>Status</th><th>Evidence</th></tr>"+rows+"</table>"+
+      "<p class='fail'>Guard: flat DRC 0 blocked · fmax blocked · "+
+      "timing-pass blocked. "+esc(d.guard.allowed_wording)+"</p>"+
+      "<h3>Sample walkthrough — Layer 1 triage</h3>"+
+      "<p class='fail'>Layer 1 triage only · human sign-off required · "+
+      "not a Layer 2 autonomous physical claim.</p>"+
+      "<p>Failing constraint: rate_gate "+
+      w.step_1_failing_constraint.mhz+" MHz, WNS "+
+      w.step_1_failing_constraint.wns_ns+" ns ("+
+      esc(w.step_1_failing_constraint.evidence_status)+") → blind spots "+
+      esc(w.step_2_mutation_blind_spots.blind_spots_open.join(", "))+"</p>"+
+      w.step_3_ranked_root_cause_hypotheses.map(h=>"<p>"+h.rank+". <b>"+
+        esc(h.hypothesis)+"</b><br><span class='muted'>"+esc(h.evidence)+
+        "</span></p>").join("")+
+      "<p><b>"+esc(w.step_4_proposed_repair_diff.status)+"</b> — "+
+      esc(w.step_4_proposed_repair_diff.verdict_after_proposal)+"</p><pre>"+
+      esc(w.step_4_proposed_repair_diff.diff)+"</pre>"+
+      "<p class='muted'>Ledger before sha256 "+
+      w.step_5_diffed_ledger_proof.before_sha256.slice(0,16)+
+      "… → after "+w.step_5_diffed_ledger_proof.after_sha256.slice(0,16)+
+      "… · changed: "+esc(w.step_5_diffed_ledger_proof.changed_keys.join(", "))+
+      " only. No measured number changed, no PASS created.</p>";
+  }catch(e){$("triageBox").textContent=e.message;}
+}
 async function loadRuns(){
   try{
     const d=await api("/api/runs");
@@ -511,7 +566,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"status": "ok",
                                     "service": "chip-council-demo"})
         if path == "/ledger.json":
-            return self._send(200, LEDGER)
+            return self._send(200, triage_mod.ledger_export(LEDGER))
+        if path in ("/api/triage", "/triage.json"):
+            return self._send(200, triage_mod.triage_payload(LEDGER))
+        if path == "/walkthrough.json":
+            return self._send(200, triage_mod.build_walkthrough(LEDGER))
         if path == "/api/me":
             me = user_for(self._token())
             return self._send(200, me) if me else \

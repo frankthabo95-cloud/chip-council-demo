@@ -39,6 +39,30 @@ s, d, _ = call("/ledger.json"); assert d["pending_rows"] == 4, d
 with urllib.request.urlopen(B + "/") as r:
     html = r.read().decode()
 assert "Create a chip" in html and "Vanguard Intelligence" in html
+assert "autonomous chip designer run by a council" in html
+assert "Layer 1" in html and "Layer 2" in html and "Triage Console" in html
+s, tri, _ = call("/api/triage")
+assert s == 200 and tri["mutation"]["score"] == "329/348", tri
+assert tri["rv32"]["status"] == "PENDING / NOT_CAPTURED"
+assert tri["guard"]["blocked_claims"]["fmax"] is True
+r60 = [r for r in tri["rate_gate"] if r["mhz"] == 60][0]
+assert r60["evidence_status"] == "REPORTED_NOT_FILE_PROVEN"
+assert r60["route_drc_final_status"] == "UNVERIFIED"
+s, wk, _ = call("/walkthrough.json")
+assert wk["step_4_proposed_repair_diff"]["status"] == "PROPOSED_NOT_APPLIED"
+# Schema & Provenance Lock on every JSON export
+import triage as triage_mod
+for payload in (d, tri, wk):
+    assert triage_mod.validate_export_schema(payload) == [], payload
+assert wk["layer"] == "Layer 1 triage"
+assert wk["human_sign_off_required"] is True and wk["layer2_claim"] is False
+assert "Layer 1 triage" in html and "human sign-off required" in html
+assert "not a Layer 2 autonomous physical claim" in html
+r100 = [r for r in d["rate_gate"] if r["mhz"] == 100][0]
+assert r100["file_proven"] is True and r100["source_sha"].startswith("ef2545cc")
+assert r100["route_stage"]["iter0"] == 642
+assert d["rv32"]["status"] == "PENDING / NOT_CAPTURED"
+assert d["rv32"]["file_proven"] is False and d["rv32"]["source_sha"] is None
 for bad in ("ChatGPT", "Grok", "Gemini", "Muse", "GPT"):
     assert bad not in html, f"secrecy leak: {bad}"
 

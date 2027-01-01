@@ -1,1 +1,169 @@
-{"classification":"Internal Verification Ledger (Non-Ratified)","source":"https://vanguardcoherent.netlify.app/results","generated":"2026-12-31","suites":[{"name":"Arch Directed","checks":"687/687","cases":177,"status":"PASS (INTERNAL)"},{"name":"Compliance2","checks":"975/975","cases":282,"status":"PASS (INTERNAL)"},{"name":"Official Ratified Arch Suite","status":"PENDING"},{"name":"Silicon/RTL Sign-Off","status":"PENDING"},{"name":"Customer Bake-Off","status":"PENDING"},{"name":"rv32 @ 50 MHz","status":"PENDING / NOT_CAPTURED"}],"pending_rows":4,"rate_gate":[{"mhz":100,"wns_ns":-4.41,"tns_ns":-133.38,"magic_drc":0,"klayout_drc":0,"route_drc_iter0":642,"lvs":0,"gds":true,"core_area_um2":16407,"status":"TIMING_FAIL"},{"mhz":69,"wns_ns":-1.37,"tns_ns":null,"magic_drc":0,"klayout_drc":0,"route_drc_iter0":553,"route_drc_final_iter4":0,"lvs":0,"gds":true,"core_area_um2":16407,"status":"TIMING_FAIL"},{"mhz":60,"wns_ns":-1.58,"tns_ns":-34.58,"magic_drc":0,"klayout_drc":0,"route_drc_iter0":657,"lvs":0,"gds":true,"core_area_um2":16407,"status":"TIMING_FAIL"}],"notes":["Non-monotonic timing: no fmax claim until worst path inspected.","Route DRC kept separate from Magic/KLayout DRC.","rv32 pending, no claim."]}
+{
+  "schema_version": "results-provenance/1",
+  "classification": "Internal Verification Ledger (Non-Ratified)",
+  "source": "https://vanguardcoherent.netlify.app/results",
+  "generated": "2027-01-01",
+  "metadata": {
+    "app_commit": "622c4fe",
+    "app_commit_source": "repo history: signup/create-a-chip app push 2026-12-31",
+    "readme_commit": "9832730",
+    "readme_commit_source": "repo history: README results/honest-boundary update 2027-01-01",
+    "pdk": "Sky130A",
+    "corner": "SS",
+    "note": "commit SHAs are source labels, not proof of the numbers"
+  },
+  "suites": [
+    {
+      "name": "Arch Directed",
+      "checks": "687/687",
+      "cases": 177,
+      "status": "PASS (INTERNAL)"
+    },
+    {
+      "name": "Compliance2",
+      "checks": "975/975",
+      "cases": 282,
+      "status": "PASS (INTERNAL)"
+    },
+    {
+      "name": "Official Ratified Arch Suite",
+      "status": "PENDING"
+    },
+    {
+      "name": "Silicon/RTL Sign-Off",
+      "status": "PENDING"
+    },
+    {
+      "name": "Customer Bake-Off",
+      "status": "PENDING"
+    },
+    {
+      "name": "rv32 @ 50 MHz",
+      "status": "PENDING / NOT_CAPTURED",
+      "evidence_status": "NOT_CAPTURED",
+      "file_proven": false,
+      "source_sha": null,
+      "source_sha_status": "UNVERIFIED",
+      "source_sha_reason": "no captured rv32 run; Colab disconnected before verdict",
+      "route_stage": {
+        "iter0": null,
+        "final_iteration": null,
+        "final": null,
+        "final_status": "NOT_CAPTURED"
+      }
+    }
+  ],
+  "pending_rows": 4,
+  "mutation": {
+    "score": "329/348",
+    "caught": 329,
+    "total": 348,
+    "blind_spots": [
+      "#307 mcounteren reset value unchecked",
+      "#339 REM/REMU remainder-sign unchecked"
+    ],
+    "status": "OPEN BLIND SPOTS NAMED"
+  },
+  "rate_gate": [
+    {
+      "mhz": 100,
+      "wns_ns": -4.41,
+      "tns_ns": -133.38,
+      "magic_drc": 0,
+      "klayout_drc": 0,
+      "route_drc_iter0": 642,
+      "route_drc_final": null,
+      "route_drc_final_status": "UNVERIFIED",
+      "lvs": 0,
+      "antenna": 0,
+      "gds": true,
+      "core_area_um2": 16407,
+      "status": "TIMING_FAIL",
+      "evidence_status": "FILE_PROVEN",
+      "file_proven": true,
+      "source_sha": "ef2545cce5079ee75a92864a743a3ef48431476e5736519a1fd394b4506864f2",
+      "source_sha_status": "MEASURED",
+      "route_stage": {
+        "iter0": 642,
+        "final_iteration": null,
+        "final": null,
+        "final_status": "UNVERIFIED"
+      }
+    },
+    {
+      "mhz": 69,
+      "wns_ns": -1.37,
+      "tns_ns": null,
+      "magic_drc": 0,
+      "klayout_drc": 0,
+      "route_drc_iter0": 553,
+      "route_drc_final": 0,
+      "route_drc_final_iteration": 4,
+      "route_drc_final_status": "MEASURED",
+      "lvs": 0,
+      "antenna": 0,
+      "gds": true,
+      "core_area_um2": 16407,
+      "status": "TIMING_FAIL",
+      "evidence_status": "FILE_PROVEN",
+      "file_proven": true,
+      "source_sha": "8c7b0898ff00680d530fa44cbc9f81f9bb41fc8104ea57094fbe83836eb2262c",
+      "source_sha_status": "MEASURED",
+      "route_stage": {
+        "iter0": 553,
+        "final_iteration": 4,
+        "final": 0,
+        "final_status": "MEASURED"
+      }
+    },
+    {
+      "mhz": 60,
+      "wns_ns": -1.58,
+      "tns_ns": -34.58,
+      "magic_drc": 0,
+      "klayout_drc": 0,
+      "route_drc_iter0": 657,
+      "route_drc_final": null,
+      "route_drc_final_status": "UNVERIFIED",
+      "lvs": 0,
+      "gds": true,
+      "core_area_um2": 16407,
+      "status": "TIMING_FAIL",
+      "evidence_status": "REPORTED_NOT_FILE_PROVEN",
+      "note": "reported 2026-12-31, not in workspace files (ledger NOT-RUN); final-iteration route DRC UNVERIFIED; never a verified baseline",
+      "file_proven": false,
+      "source_sha": null,
+      "source_sha_status": "UNVERIFIED",
+      "source_sha_reason": "reported run not in workspace files; no source artifact SHA is claimed",
+      "route_stage": {
+        "iter0": 657,
+        "final_iteration": null,
+        "final": null,
+        "final_status": "UNVERIFIED"
+      }
+    }
+  ],
+  "notes": [
+    "Internal, non-ratified: never official compliance.",
+    "Magic/KLayout/LVS/route-iter0/route-final kept separate; flat DRC 0 blocked.",
+    "Non-monotonic WNS: fmax claim blocked until worst path inspected.",
+    "rv32 PENDING / NOT_CAPTURED, no claim.",
+    "Delaware C-Corp is a roadmap target only."
+  ],
+  "rv32": {
+    "name": "rv32 @ 50 MHz",
+    "mhz": 50,
+    "status": "PENDING / NOT_CAPTURED",
+    "evidence_status": "NOT_CAPTURED",
+    "file_proven": false,
+    "source_sha": null,
+    "source_sha_status": "UNVERIFIED",
+    "source_sha_reason": "no captured rv32 run; Colab disconnected before verdict",
+    "route_stage": {
+      "iter0": null,
+      "final_iteration": null,
+      "final": null,
+      "final_status": "NOT_CAPTURED"
+    }
+  }
+}
