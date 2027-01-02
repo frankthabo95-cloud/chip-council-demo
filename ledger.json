@@ -2,7 +2,7 @@
   "schema_version": "results-provenance/1",
   "classification": "Internal Verification Ledger (Non-Ratified)",
   "source": "https://vanguardcoherent.netlify.app/results",
-  "generated": "2027-01-01",
+  "generated": "2027-01-02",
   "metadata": {
     "app_commit": "622c4fe",
     "app_commit_source": "repo history: signup/create-a-chip app push 2026-12-31",
@@ -10,7 +10,9 @@
     "readme_commit_source": "repo history: README results/honest-boundary update 2027-01-01",
     "pdk": "Sky130A",
     "corner": "SS",
-    "note": "commit SHAs are source labels, not proof of the numbers"
+    "note": "commit SHAs are source labels, not proof of the numbers",
+    "ledger_updated": "2027-01-02",
+    "ledger_update_note": "rate_gate 60 MHz attempt 7 TIMING PASS file-proven; mutation 379/396; rv32 PENDING / NOT_CAPTURED"
   },
   "suites": [
     {
@@ -44,7 +46,7 @@
       "file_proven": false,
       "source_sha": null,
       "source_sha_status": "UNVERIFIED",
-      "source_sha_reason": "no captured rv32 run; Colab disconnected before verdict",
+      "source_sha_reason": "no captured rv32 run; Colab disconnected twice on 2027-01-02 before verdict, no metrics captured",
       "route_stage": {
         "iter0": null,
         "final_iteration": null,
@@ -55,14 +57,20 @@
   ],
   "pending_rows": 4,
   "mutation": {
-    "score": "329/348",
-    "caught": 329,
-    "total": 348,
-    "blind_spots": [
-      "#307 mcounteren reset value unchecked",
-      "#339 REM/REMU remainder-sign unchecked"
+    "score": "379/396",
+    "caught": 379,
+    "total": 396,
+    "percent": 95.71,
+    "blind_spots": [],
+    "real_blind_spots": 0,
+    "equivalent_in_simulation_survivors": 17,
+    "killed_blind_spots": [
+      "#307",
+      "#339",
+      "#357"
     ],
-    "status": "OPEN BLIND SPOTS NAMED"
+    "status": "0 REAL BLIND SPOTS; 17 EQUIVALENT-IN-SIMULATION SURVIVORS",
+    "note": "#357 killed 2027-01-02 by targeted interrupt + checked multiply/divide suite (19/19 baseline, mutant 15/19)"
   },
   "rate_gate": [
     {
@@ -118,36 +126,66 @@
     },
     {
       "mhz": 60,
-      "wns_ns": -1.58,
-      "tns_ns": -34.58,
+      "clock_period_ns": 16.67,
+      "attempt": 7,
+      "date": "2027-01-02",
+      "run_id": "RUN_2027-01-02_10-22-15",
+      "wns_ns": 0.06289,
+      "worst_slack_ns": 0.06289,
+      "worst_corner": "max_ss_100C_1v60",
+      "tns_ns": 0,
+      "corners_setup_hold_pass": "9/9",
       "magic_drc": 0,
       "klayout_drc": 0,
-      "route_drc_iter0": 657,
-      "route_drc_final": null,
-      "route_drc_final_status": "UNVERIFIED",
+      "antenna": 0,
       "lvs": 0,
+      "route_drc_iter0": 385,
+      "route_drc_by_iteration": [
+        385,
+        175,
+        157,
+        10,
+        0
+      ],
+      "route_drc_final": 0,
+      "route_drc_final_iteration": 4,
+      "route_drc_final_status": "MEASURED",
       "gds": true,
-      "core_area_um2": 16407,
-      "status": "TIMING_FAIL",
-      "evidence_status": "REPORTED_NOT_FILE_PROVEN",
-      "note": "reported 2026-12-31, not in workspace files (ledger NOT-RUN); final-iteration route DRC UNVERIFIED; never a verified baseline",
-      "file_proven": false,
-      "source_sha": null,
-      "source_sha_status": "UNVERIFIED",
-      "source_sha_reason": "reported run not in workspace files; no source artifact SHA is claimed",
+      "gds_bytes": 3159200,
+      "gds_sha256": "ff57c78be9cae01b9dbb006ddec85b4468222568f29408792f7c701b61d8aae2",
+      "status": "TIMING_PASS",
+      "evidence_status": "FILE_PROVEN",
+      "file_proven": true,
+      "source_sha": "07ad1183464f702f8e67101e091d1d9d61d8527ffe740ff6524a4c4bc72f0e77",
+      "source_sha_status": "MEASURED",
+      "source_artifact": "attempt7-results.json",
+      "source_artifact_sha256": "07ad1183464f702f8e67101e091d1d9d61d8527ffe740ff6524a4c4bc72f0e77",
+      "evidence_graph_hash": "48521455f77d6c31a84bef48e463273ae38f5bd493246feb2eb4658fb0fd7b2d",
+      "evidence_graph_diff_hash": "42154fbe69b149369a3c68b06d22d2b002a1d418eee3e4791de2615b2eaec6f0",
+      "attempt_progression_worst_slack_ns": [
+        -0.827,
+        -1.411,
+        -0.664,
+        -0.245,
+        -0.106,
+        -1.126,
+        0.06289
+      ],
+      "note": "attempt 7 PASS all 9 corners setup/hold at 60 MHz target never lowered; closes timing for this rate_gate block only, not full-chip or foundry sign-off, no fmax claim beyond tested target",
       "route_stage": {
-        "iter0": 657,
-        "final_iteration": null,
-        "final": null,
-        "final_status": "UNVERIFIED"
+        "iter0": 385,
+        "final_iteration": 4,
+        "final": 0,
+        "final_status": "MEASURED"
       }
     }
   ],
   "notes": [
     "Internal, non-ratified: never official compliance.",
-    "Magic/KLayout/LVS/route-iter0/route-final kept separate; flat DRC 0 blocked.",
-    "Non-monotonic WNS: fmax claim blocked until worst path inspected.",
-    "rv32 PENDING / NOT_CAPTURED, no claim.",
+    "Magic/KLayout/antenna/LVS/route-iter0/route-final kept separate; flat DRC 0 blocked.",
+    "rate_gate 60 MHz attempt 7 TIMING PASS 2027-01-02, worst slack +0.06289 ns max_ss, all 9 corners, file-proven; not full-chip/foundry sign-off and no fmax claim beyond the tested 60 MHz target.",
+    "Mutation 379/396, 0 real blind spots, 17 equivalent-in-simulation survivors.",
+    "rv32 PENDING / NOT_CAPTURED, Colab disconnected twice 2027-01-02, no metrics, no claim.",
     "Delaware C-Corp is a roadmap target only."
   ],
   "rv32": {
@@ -158,7 +196,7 @@
     "file_proven": false,
     "source_sha": null,
     "source_sha_status": "UNVERIFIED",
-    "source_sha_reason": "no captured rv32 run; Colab disconnected before verdict",
+    "source_sha_reason": "no captured rv32 run; Colab disconnected twice on 2027-01-02 before verdict, no metrics captured",
     "route_stage": {
       "iter0": null,
       "final_iteration": null,

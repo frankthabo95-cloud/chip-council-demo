@@ -29,7 +29,7 @@ PENDING_RV32 = {
     "source_sha": None,
     "source_sha_status": "UNVERIFIED",
     "source_sha_reason": "no captured rv32 run; Colab disconnected "
-                         "before verdict",
+                         "twice on 2027-01-02 before verdict, no metrics captured",
     "route_stage": {"iter0": None, "final_iteration": None,
                     "final": None, "final_status": "NOT_CAPTURED"},
     "magic_drc": None, "klayout_drc": None, "lvs": None,
@@ -289,7 +289,7 @@ def build_walkthrough(ledger):
     rows = [normalize_row(r) for r in ledger.get("rate_gate", [])]
     failing = next((r for r in rows if r.get("mhz") == 69), rows[0] if rows else {})
     mutation = ledger.get("mutation", {})
-    blind = mutation.get("blind_spots", ["#307", "#339"])
+    blind = mutation.get("blind_spots", [])
     before = {"suites": ledger.get("suites", []), "mutation": mutation,
               "rate_gate": rows, "rv32": PENDING_RV32}
     proposal = {
@@ -338,10 +338,13 @@ def build_walkthrough(ledger):
             "lvs": failing.get("lvs"), "gds_present": failing.get("gds"),
             "core_area_um2": failing.get("core_area_um2")},
         "step_2_mutation_blind_spots": {
-            "score": mutation.get("score", "329/348"),
+            "score": mutation.get("score", "379/396"),
             "blind_spots_open": blind,
-            "meaning": "checker can miss these faults today; any repair "
-                       "touching them is unverified until targeted checks land"},
+            "meaning": ("no real blind spots open in current set; "
+                        "17 equivalent-in-simulation survivors remain"
+                        if not blind else
+                        "checker can miss these faults today; any repair "
+                        "touching them is unverified until targeted checks land")},
         "step_3_ranked_root_cause_hypotheses": [
             {"rank": 1, "hypothesis": "logic depth on the critical path "
              "(combinational tail after the counter compare)",
@@ -354,7 +357,9 @@ def build_walkthrough(ledger):
              "evidence": "SDC uncertainty + 20% IO delays; untested lever"},
             {"rank": 4, "hypothesis": "checker blind spots #307/#339 hide "
              "a functional fault behind the timing fail",
-             "evidence": "mutation 329/348, blind spots named open"}],
+             "evidence": "historical sample at ~69 MHz; current mutation "
+                         + mutation.get("score", "379/396")
+                         + ", 0 real blind spots open"}],
         "step_4_proposed_repair_diff": proposal,
         "step_5_diffed_ledger_proof": {
             "before_sha256": _hash(before), "after_sha256": _hash(after),

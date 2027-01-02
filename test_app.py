@@ -42,12 +42,22 @@ assert "Create a chip" in html and "Vanguard Intelligence" in html
 assert "autonomous chip designer run by a council" in html
 assert "Layer 1" in html and "Layer 2" in html and "Triage Console" in html
 s, tri, _ = call("/api/triage")
-assert s == 200 and tri["mutation"]["score"] == "329/348", tri
+assert s == 200 and tri["mutation"]["score"] == "379/396", tri
+assert tri["mutation"]["real_blind_spots"] == 0
+assert tri["mutation"]["blind_spots"] == []
 assert tri["rv32"]["status"] == "PENDING / NOT_CAPTURED"
 assert tri["guard"]["blocked_claims"]["fmax"] is True
 r60 = [r for r in tri["rate_gate"] if r["mhz"] == 60][0]
-assert r60["evidence_status"] == "REPORTED_NOT_FILE_PROVEN"
-assert r60["route_drc_final_status"] == "UNVERIFIED"
+assert r60["status"] == "TIMING_PASS" and r60["attempt"] == 7
+assert r60["wns_ns"] == 0.06289 and r60["tns_ns"] == 0
+assert r60["evidence_status"] == "FILE_PROVEN" and r60["file_proven"] is True
+assert r60["source_sha"].startswith("07ad1183")
+assert r60["gds_bytes"] == 3159200 and r60["gds_sha256"].startswith("ff57c78b")
+assert r60["magic_drc"] == 0 and r60["klayout_drc"] == 0
+assert r60["antenna"] == 0 and r60["lvs"] == 0
+assert r60["route_stage"] == {"iter0": 385, "final_iteration": 4,
+                              "final": 0, "final_status": "MEASURED"}
+assert r60["route_drc_final_status"] == "MEASURED"
 s, wk, _ = call("/walkthrough.json")
 assert wk["step_4_proposed_repair_diff"]["status"] == "PROPOSED_NOT_APPLIED"
 # Schema & Provenance Lock on every JSON export

@@ -16,22 +16,31 @@ assert by_mhz[100]["route_drc_final_status"] == "UNVERIFIED"
 assert by_mhz[69]["route_drc_iter0"] == 553
 assert by_mhz[69]["route_drc_final"] == 0
 assert by_mhz[69]["route_drc_final_iteration"] == 4
-assert by_mhz[60]["evidence_status"] == "REPORTED_NOT_FILE_PROVEN"
-assert by_mhz[60]["route_drc_final"] is None
-assert by_mhz[60]["route_drc_final_status"] == "UNVERIFIED"
+assert by_mhz[60]["status"] == "TIMING_PASS" and by_mhz[60]["attempt"] == 7
+assert by_mhz[60]["wns_ns"] == 0.06289 and by_mhz[60]["tns_ns"] == 0
+assert by_mhz[60]["evidence_status"] == "FILE_PROVEN"
+assert by_mhz[60]["route_drc_iter0"] == 385
+assert by_mhz[60]["route_drc_by_iteration"] == [385, 175, 157, 10, 0]
+assert by_mhz[60]["route_drc_final"] == 0
+assert by_mhz[60]["route_drc_final_iteration"] == 4
+assert by_mhz[60]["route_drc_final_status"] == "MEASURED"
+assert by_mhz[60]["antenna"] == 0
+assert by_mhz[60]["gds_bytes"] == 3159200
+assert by_mhz[60]["gds_sha256"].startswith("ff57c78b")
 assert all(r["magic_drc"] == 0 and r["klayout_drc"] == 0 and r["lvs"] == 0
            for r in rows)
 
 g = triage.guard_rows(rows)
-assert g["non_monotonic_wns"] is True
+assert g["non_monotonic_wns"] is False
 assert g["blocked_claims"]["flat_drc_zero"] is True
 assert g["blocked_claims"]["fmax"] is True
 assert g["blocked_claims"]["timing_pass"] is True
 assert g["blocked_claims"]["route_clean_all_runs"] is True
 codes = {f["code"] for f in g["flags"]}
 assert {"ROUTE_ITER0_NONZERO", "ROUTE_FINAL_UNVERIFIED",
-        "REPORTED_NOT_FILE_PROVEN", "TIMING_FAIL",
-        "NON_MONOTONIC_WNS"} <= codes
+        "TIMING_FAIL"} <= codes
+assert "REPORTED_NOT_FILE_PROVEN" not in codes
+assert "NON_MONOTONIC_WNS" not in codes
 
 # dangerous claim strings blocked; honest wording allowed
 assert triage.guard_claim_text("DRC 0, fmax 69 MHz, timing pass",
@@ -55,7 +64,9 @@ p = triage.triage_payload(LEDGER)
 assert "autonomous chip designer" in p["product_core"]
 assert "layer_1_paid_wedge" in p["layers"] and "layer_2_giant" in p["layers"]
 assert p["rv32"]["status"] == "PENDING / NOT_CAPTURED"
-assert p["mutation"]["score"] == "329/348"
+assert p["mutation"]["score"] == "379/396"
+assert p["mutation"]["real_blind_spots"] == 0
+assert p["mutation"]["blind_spots"] == []
 assert p["metadata"]["app_commit"] == "622c4fe"
 assert p["metadata"]["readme_commit"] == "9832730"
 assert "roadmap target only" in p["company_note"]
@@ -84,12 +95,12 @@ assert by_mhz[69]["source_sha"].startswith("8c7b0898")
 assert by_mhz[69]["route_stage"]["iter0"] == 553
 assert by_mhz[69]["route_stage"]["final"] == 0
 assert by_mhz[69]["route_stage"]["final_iteration"] == 4
-assert by_mhz[60]["file_proven"] is False
-assert by_mhz[60]["source_sha"] is None
-assert by_mhz[60]["source_sha_status"] == "UNVERIFIED"
-assert by_mhz[60]["source_sha_reason"]
-assert by_mhz[60]["route_stage"]["iter0"] == 657
-assert by_mhz[60]["route_stage"]["final_status"] == "UNVERIFIED"
+assert by_mhz[60]["file_proven"] is True
+assert by_mhz[60]["source_sha"].startswith("07ad1183")
+assert by_mhz[60]["source_sha_status"] == "MEASURED"
+assert by_mhz[60]["route_stage"] == {
+    "iter0": 385, "final_iteration": 4, "final": 0,
+    "final_status": "MEASURED"}
 assert triage.PENDING_RV32["file_proven"] is False
 assert triage.PENDING_RV32["source_sha"] is None
 assert triage.PENDING_RV32["route_stage"]["final_status"] == "NOT_CAPTURED"
